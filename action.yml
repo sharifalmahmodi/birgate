@@ -1,0 +1,13 @@
+name: "BirGate assess"
+description: "Run the BirGate well-drying gate on a JSON input in CI"
+inputs:
+  input:
+    description: "Path to the assessment JSON file"
+    required: true
+runs:
+  using: "composite"
+  steps:
+    - shell: bash
+      run: |
+        python3 -m pip install --quiet "${{ github.action_path }}"
+        birgate assess "${{ inputs.input }}"

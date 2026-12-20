@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use BirGate or the NAWBA allocation algorithm, please cite it as below."
+title: "BirGate: well-drying gate and crew allocation for sparse well networks"
+authors:
+  - family-names: "AL-MAHMODI"
+    given-names: "Sharif Ahmed Mohammed Musaed"
+version: "0.1.0"
+date-released: "2026-12-20"
+license: MIT
+abstract: >-
+  Offline zero-dependency tool that predicts the probability a well's
+  water table crosses its critical depth within 180 days from sparse
+  tape readings, validated leave-well-out on 1,609 USGS arid-Southwest
+  wells, and allocates scarce well crews across districts with NAWBA,
+  an original algorithm by Sharif Ahmed Mohammed Musaed AL-MAHMODI.
+  Includes an adapted Maillet recession measured against the plain
+  form, and an Arabic well sheet.
+keywords: [groundwater, well, drought, NAWBA, allocation, early-warning]
