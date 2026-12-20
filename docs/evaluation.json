@@ -1,0 +1,198 @@
+{
+ "n_wells": 1609,
+ "n_samples": 31477,
+ "prevalence": 0.18025860151856912,
+ "grouped_oof": {
+  "gb_stumps": {
+   "auc": 0.8831663110601953,
+   "ap": 0.633113302798792,
+   "brier": 0.09738463156955705
+  },
+  "logistic": {
+   "auc": 0.8538843451612322,
+   "ap": 0.5545955823804678,
+   "brier": 0.10734905424506096
+  },
+  "climatology": {
+   "auc": 0.5,
+   "ap": 0.21151601434588424,
+   "brier": 0.14776543809713885
+  },
+  "margin_only": {
+   "auc": 0.7320680708501582,
+   "ap": 0.413651344613355,
+   "brier": 0.17224811642655014
+  }
+ },
+ "platt": {
+  "a": 1.1325448563183844,
+  "b": 0.13004573318513596
+ },
+ "temporal_holdout": {
+  "train_le_2017_test_ge_2018": {
+   "auc": 0.8981359610368496,
+   "ap": 0.596130445145344,
+   "brier": 0.09228787181595023
+  },
+  "n_test": 7199
+ },
+ "recession": {
+  "mae180_adapted": 1.2712984867075119,
+  "mae180_plain": 1.3016855234530973,
+  "mae180_persistence": 1.4725055066606019,
+  "crossing_auc_adapted": 0.784685995107503,
+  "crossing_auc_plain": 0.7781427759265587,
+  "crossing_auc_margin": 0.7320675175949831
+ },
+ "calibration": [
+  {
+   "bin_lo": 0.0,
+   "n": 17802,
+   "pred": 0.031269122923375796,
+   "realised": 0.02965958881024604
+  },
+  {
+   "bin_lo": 0.1,
+   "n": 4188,
+   "pred": 0.14424936975583919,
+   "realised": 0.1497134670487106
+  },
+  {
+   "bin_lo": 0.2,
+   "n": 2448,
+   "pred": 0.24627072317026377,
+   "realised": 0.28227124183006536
+  },
+  {
+   "bin_lo": 0.30000000000000004,
+   "n": 1709,
+   "pred": 0.3465748535969164,
+   "realised": 0.3329432416617905
+  },
+  {
+   "bin_lo": 0.4,
+   "n": 1328,
+   "pred": 0.4495286018870388,
+   "realised": 0.44051204819277107
+  },
+  {
+   "bin_lo": 0.5,
+   "n": 1207,
+   "pred": 0.5495056746868379,
+   "realised": 0.5617232808616405
+  },
+  {
+   "bin_lo": 0.6000000000000001,
+   "n": 1121,
+   "pred": 0.6488417220841535,
+   "realised": 0.6253345227475469
+  },
+  {
+   "bin_lo": 0.7000000000000001,
+   "n": 938,
+   "pred": 0.7476790691753291,
+   "realised": 0.7025586353944563
+  },
+  {
+   "bin_lo": 0.8,
+   "n": 642,
+   "pred": 0.8432352182020909,
+   "realised": 0.8489096573208723
+  },
+  {
+   "bin_lo": 0.9,
+   "n": 94,
+   "pred": 0.9187798888846623,
+   "realised": 0.9680851063829787
+  }
+ ],
+ "safety": {
+  "kappa": 1.65,
+  "tolerance": 0.02,
+  "cleared_share": 0.4782539632112336,
+  "cleared_realised": 0.01972897568752491
+ },
+ "ablations_fold0": {
+  "all": {
+   "auc": 0.8879995981577077,
+   "ap": 0.6462214146731777,
+   "brier": 0.09466562774876121
+  },
+  "no_recession_forecast": {
+   "auc": 0.8852111732764572,
+   "ap": 0.6387045700639541,
+   "brier": 0.09647073444998364
+  },
+  "no_slopes": {
+   "auc": 0.8823490773082748,
+   "ap": 0.6271156215226102,
+   "brier": 0.09695628099635856
+  },
+  "margin_only": {
+   "auc": 0.818239261022328,
+   "ap": 0.4851944479160384,
+   "brier": 0.1146655115763017
+  },
+  "no_season": {
+   "auc": 0.8816041235201385,
+   "ap": 0.6281337758945472,
+   "brier": 0.09699230581331575
+  }
+ },
+ "policy_backtest": {
+  "nawba": {
+   "protected_share": 0.2762444553967472,
+   "realised_crossings": 4058.0,
+   "worst_district_share": 0.14754098360655737,
+   "districts_ge30": 16
+  },
+  "nawba_no_equity": {
+   "protected_share": 0.2831444061113849,
+   "realised_crossings": 4058.0,
+   "worst_district_share": 0.11475409836065574,
+   "districts_ge30": 16
+  },
+  "nawba_no_urgency": {
+   "protected_share": 0.2745194677180877,
+   "realised_crossings": 4058.0,
+   "worst_district_share": 0.14754098360655737,
+   "districts_ge30": 16
+  },
+  "nawba_no_travel": {
+   "protected_share": 0.2562838836865451,
+   "realised_crossings": 4058.0,
+   "worst_district_share": 0.08754208754208755,
+   "districts_ge30": 16
+  },
+  "prob_only": {
+   "protected_share": 0.24420896993592903,
+   "realised_crossings": 4058.0,
+   "worst_district_share": 0.1360544217687075,
+   "districts_ge30": 16
+  },
+  "margin_first": {
+   "protected_share": 0.19837358304583538,
+   "realised_crossings": 4058.0,
+   "worst_district_share": 0.019762845849802372,
+   "districts_ge30": 16
+  },
+  "trend_first": {
+   "protected_share": 0.20872350911779203,
+   "realised_crossings": 4058.0,
+   "worst_district_share": 0.08333333333333333,
+   "districts_ge30": 16
+  },
+  "nearest_first": {
+   "protected_share": 0.26441596845736814,
+   "realised_crossings": 4058.0,
+   "worst_district_share": 0.0,
+   "districts_ge30": 16
+  },
+  "random": {
+   "protected_share": 0.19714144898965008,
+   "realised_crossings": 4058.0,
+   "worst_district_share": 0.06557377049180328,
+   "districts_ge30": 16
+  }
+ }
+}
