@@ -77,6 +77,7 @@ coverage; that trade is declared, not buried.
 
 ![Measured skill and calibration](docs/screenshots/02-measured-skill.png)
 ![NAWBA policy backtest](docs/screenshots/03-policy-backtest.png)
+![Staleness benchmark](docs/screenshots/04-staleness.png)
 
 ## Quick start
 
@@ -92,7 +93,13 @@ Input is one JSON file: wells with `readings` ([date, depth_m] pairs),
 `docs/cli-reference.md` and `examples/` (real USGS wells; people and
 district inputs there are labelled illustrative). Wells with <6
 readings or <1 year of history return `MEASURE_FIRST` — the gate
-refuses to guess.
+refuses to guess. So do wells whose last reading is more than 180 days
+before the decision date (`as_of` in the payload, `--as-of`, else
+today): the probability is "crossing within 180 days *of the last
+reading*", and once that window has elapsed unseen there is nothing
+honest to gate on. Measured on ~960 real wells, the pre-0.2.0 behaviour
+(calling an old reading "today") cleared 6.8–7.3% of wells that then
+crossed critical (`docs/staleness.json`).
 
 No internet, no account, no dependencies: Python ≥3.9 standard library
 only. The model is an auditable JSON file
