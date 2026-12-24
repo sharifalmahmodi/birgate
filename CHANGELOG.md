@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.0 — 2026-12-24
+- Equity-floor integrity: the NAWBA equity pool now admits only the
+  ACT_NOW wells themselves of districts whose ACT_NOW work has not
+  started, and a district counts as started only when ACT_NOW work
+  begins. 0.2.0 admitted any job from such a district, so a large
+  PREPARE well could consume the district's equity slot while its
+  ACT_NOW well waited. Measured on 1,739 seeded district scenarios
+  (disclosed synthetic mixes): equity bypass 67.0% → 0.0%, first
+  ACT_NOW start after the day-12 deadline 72.3% → 17.8%, mean first
+  ACT_NOW start 24.1 → 10.6 days (`scripts/equity_floor_benchmark.py`,
+  `docs/equity-floor.json`; bars pre-registered before measuring).
+- Allocation input contract: impossible inputs (p_cross outside [0, 1]
+  or NaN, negative people/travel, non-positive crew_days, empty
+  name/district, crews < 1, horizon ≤ 0) raise `AllocationInputError`
+  (CLI exit 2) instead of being silently clamped or accepted — negative
+  travel previously produced `done_day < 0` and a complex score.
+  Non-finite depth readings and non-positive critical depth return
+  MEASURE_FIRST.
+- Duplicate well names across districts no longer collapse into one
+  result in `assess()` (identity by position, not name).
+- Model and headline crossing metrics unchanged.
+
 ## 0.2.0 — 2026-12-24
 - Staleness refusal: `as_of` decision date (payload field, `--as-of`, else
   today). A well whose last reading is >180 days before `as_of` — past the

@@ -78,6 +78,21 @@ coverage; that trade is declared, not buried.
 ![Measured skill and calibration](docs/screenshots/02-measured-skill.png)
 ![NAWBA policy backtest](docs/screenshots/03-policy-backtest.png)
 ![Staleness benchmark](docs/screenshots/04-staleness.png)
+![Equity-floor integrity benchmark](docs/screenshots/05-equity-floor.png)
+
+**0.3.0 — equity-floor integrity.** The equity pool now admits only the
+ACT_NOW wells themselves of districts whose ACT_NOW work has not
+started. Before, any job from such a district was eligible, so a large
+PREPARE well could consume the district's equity slot while its
+ACT_NOW well waited: measured on 1,739 seeded district scenarios,
+that bypass happened in 67.0% of districts and pushed the mean first
+ACT_NOW start to day 24.1; after the fix, 0.0% and day 10.6
+(`docs/equity-floor.json`). On the real-data backtest (equal people
+per well, so PREPARE rarely outscores ACT_NOW) the fix moves protected
+share 0.2762 → 0.2765, worst district unchanged — the bypass bites
+exactly when people counts differ, as they do in deployment.
+Impossible allocation inputs are now refused by name instead of
+clamped, and duplicate well names across districts no longer collapse.
 
 ## Quick start
 

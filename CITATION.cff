@@ -4,8 +4,8 @@ title: "BirGate: well-drying gate and crew allocation for sparse well networks"
 authors:
   - family-names: "AL-MAHMODI"
     given-names: "Sharif Ahmed Mohammed Musaed"
-version: "0.2.0"
-date-released: "2026-12-20"
+version: "0.3.0"
+date-released: "2026-12-24"
 license: MIT
 abstract: >-
   Offline zero-dependency tool that predicts the probability a well's
