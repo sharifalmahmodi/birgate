@@ -6,7 +6,8 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from birgate.allocate import gate_for, nawba_allocate  # noqa: E402
+from birgate.allocate import (AllocationInputError, gate_for,  # noqa: E402
+                              nawba_allocate)
 from birgate.cli import assess  # noqa: E402
 from birgate.features import FEATURES, derive  # noqa: E402
 from birgate.model import load_model, predict_proba, safety_upper  # noqa: E402
@@ -175,6 +176,60 @@ class TestStaleness(unittest.TestCase):
         out = assess(payload)
         self.assertEqual(out["wells"][0]["gate"], "MEASURE_FIRST")
         self.assertIn("stale", out["wells"][0]["reason"])
+
+
+class TestEquityFloorIntegrity(unittest.TestCase):
+    def test_prepare_cannot_consume_equity_slot(self):
+        wells = [
+            {"name": "A-urgent", "district": "A", "people": 100,
+             "p_cross": 0.9, "days_to_critical": 30, "crew_days": 10,
+             "travel_days": 0},
+            {"name": "A-big-prepare", "district": "A", "people": 100000,
+             "p_cross": 0.44, "days_to_critical": 30, "crew_days": 1,
+             "travel_days": 0},
+            {"name": "B-urgent", "district": "B", "people": 100,
+             "p_cross": 0.9, "days_to_critical": 30, "crew_days": 10,
+             "travel_days": 0},
+        ]
+        schedule, _ = nawba_allocate(wells, crews=1, horizon_days=60)
+        self.assertEqual(schedule[0]["gate"], "ACT_NOW")
+        prepare = [s for s in schedule if s["well"] == "A-big-prepare"][0]
+        a_urgent = [s for s in schedule if s["well"] == "A-urgent"][0]
+        self.assertLess(a_urgent["day"], prepare["day"])
+
+    def test_impossible_inputs_refused(self):
+        base = {"name": "X", "district": "A", "people": 100,
+                "p_cross": 0.9, "days_to_critical": 30, "crew_days": 3,
+                "travel_days": 0}
+        for field, value in [("people", -1), ("p_cross", 1.5),
+                             ("p_cross", float("nan")), ("crew_days", 0),
+                             ("travel_days", -10),
+                             ("days_to_critical", -5), ("name", ""),
+                             ("district", "")]:
+            with self.assertRaises(AllocationInputError):
+                nawba_allocate([{**base, field: value}])
+        with self.assertRaises(AllocationInputError):
+            nawba_allocate([base], crews=0)
+        with self.assertRaises(AllocationInputError):
+            nawba_allocate([base], horizon_days=-5)
+
+    def test_duplicate_names_across_districts_not_collapsed(self):
+        payload = {"crews": 1, "horizon_days": 60, "as_of": "2024-01-20",
+                   "wells": [
+            {"name": "Bir al-Shamal", "district": "North", "people": 1500,
+             "critical_depth_m": 41.0, "crew_days": 4, "travel_days": 1,
+             "readings": series(30, 1.4)},
+            {"name": "Bir al-Shamal", "district": "South", "people": 800,
+             "critical_depth_m": 60.0, "crew_days": 4, "travel_days": 1,
+             "readings": series(30, 0.0)},
+        ]}
+        result = assess(payload)
+        self.assertEqual(len(result["wells"]), 2)
+        north, south = result["wells"]
+        self.assertEqual(north["district"], "North")
+        self.assertEqual(south["district"], "South")
+        self.assertGreater(north["p_upper"], south["p_upper"])
+        self.assertNotEqual(north["gate"], south["gate"])
 
 
 if __name__ == "__main__":
