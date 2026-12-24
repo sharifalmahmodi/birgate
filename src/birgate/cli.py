@@ -4,7 +4,7 @@ import datetime
 import json
 import sys
 
-from .allocate import nawba_allocate
+from .allocate import AllocationInputError, nawba_allocate
 from .features import derive
 from .model import load_model, predict_proba, safety_upper
 from .report import render
@@ -47,10 +47,10 @@ def assess(payload, use_safety=True, as_of=None):
     schedule, allocated = nawba_allocate(
         alloc_input, crews=payload.get("crews", 2),
         horizon_days=payload.get("horizon_days", 60))
-    by_name = {a["name"]: a for a in allocated}
+    # Identity by position, not name: two wells may share a name across
+    # districts (0.2.0 keyed by name and collapsed them into one result).
     wells_out = []
-    for j in judged:
-        a = by_name[j["name"]]
+    for j, a in zip(judged, allocated):
         wells_out.append({**j, "gate": a["gate"], "score": a["score"],
                           "start_day": a["start_day"], "done_day": a["done_day"]})
     return {"as_of": as_of.isoformat(),
@@ -75,8 +75,12 @@ def main(argv=None):
     args = parser.parse_args(argv)
     with open(args.input, encoding="utf-8") as fh:
         payload = json.load(fh)
-    result = assess(payload, use_safety=not args.no_safety,
-                    as_of=args.as_of)
+    try:
+        result = assess(payload, use_safety=not args.no_safety,
+                        as_of=args.as_of)
+    except AllocationInputError as exc:
+        print(f"birgate: invalid allocation input: {exc}", file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:

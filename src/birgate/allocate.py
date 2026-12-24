@@ -40,6 +40,30 @@ GATE_AR = {
 }
 
 
+class AllocationInputError(ValueError):
+    """Impossible allocation input, refused by name instead of clamped."""
+
+
+def _finite(job_name, field, value, lo=None, hi=None, lo_exclusive=False):
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        raise AllocationInputError(
+            f"well {job_name!r}: {field}={value!r} is not a number")
+    if not math.isfinite(v):
+        raise AllocationInputError(
+            f"well {job_name!r}: {field} must be finite, got {value!r}")
+    if lo is not None and (v <= lo if lo_exclusive else v < lo):
+        raise AllocationInputError(
+            f"well {job_name!r}: {field}={v} is below the allowed "
+            f"minimum {lo}")
+    if hi is not None and v > hi:
+        raise AllocationInputError(
+            f"well {job_name!r}: {field}={v} exceeds the allowed "
+            f"maximum {hi}")
+    return v
+
+
 def gate_for(p_upper):
     if p_upper >= 0.45:
         return "ACT_NOW"
@@ -68,16 +92,43 @@ def nawba_allocate(wells, crews=2, horizon_days=60, equity=True,
     upper), days_to_critical, crew_days, travel_days, has_alternative.
     Returns (schedule, results) where schedule is a list of
     {day, well, action} start entries and results annotate each well
-    with gate, score, start_day, done_day (None if not in horizon)."""
+    with gate, score, start_day, done_day (None if not in horizon).
+
+    Impossible inputs (p_cross outside [0, 1], negative people/travel,
+    non-positive crew_days, non-finite values, crews < 1, horizon <= 0)
+    raise AllocationInputError: 0.2.0 silently clamped or accepted them
+    (negative travel produced done_day < 0 and a complex score)."""
+    if isinstance(crews, bool) or int(crews) != crews or int(crews) < 1:
+        raise AllocationInputError(f"crews must be an integer >= 1, "
+                                   f"got {crews!r}")
+    horizon_days = _finite("<plan>", "horizon_days", horizon_days,
+                           lo=0, lo_exclusive=True)
     jobs = []
     for w in wells:
         job = dict(w)
+        name = job.get("name")
+        if not name or not str(name).strip():
+            raise AllocationInputError(f"well name is empty: {name!r}")
+        if not job.get("district") or not str(job["district"]).strip():
+            raise AllocationInputError(
+                f"well {name!r}: district is empty")
+        job["p_cross"] = _finite(name, "p_cross", job.get("p_cross"),
+                                 lo=0, hi=1)
+        job["people"] = _finite(name, "people", job.get("people", 0), lo=0)
+        job["crew_days"] = _finite(name, "crew_days",
+                                   job.get("crew_days", 3),
+                                   lo=0, lo_exclusive=True)
+        job["travel_days"] = _finite(name, "travel_days",
+                                     job.get("travel_days", 0), lo=0)
+        job["days_to_critical"] = _finite(
+            name, "days_to_critical", job.get("days_to_critical", 3650),
+            lo=0)
         job["gate"] = gate_for(job["p_cross"])
         job["start_day"] = None
         job["done_day"] = None
         jobs.append(job)
 
-    crew_free = [0] * max(int(crews), 1)   # day each crew becomes free
+    crew_free = [0] * int(crews)   # day each crew becomes free
     schedule = []
     remaining = [j for j in jobs if j["gate"] in ("ACT_NOW", "PREPARE")]
     equity_deadline = max(1, int(round(horizon_days * 0.2)))
@@ -101,12 +152,17 @@ def nawba_allocate(wells, crews=2, horizon_days=60, equity=True,
             break
         pool = remaining
         if equity and day < equity_deadline:
-            # districts with an ACT_NOW well not yet started go first
+            # Equity floor: only the ACT_NOW wells themselves of districts
+            # whose ACT_NOW work has not started yet are eligible. 0.2.0
+            # admitted any job from such a district, so a large PREPARE
+            # well could consume the district's equity slot while its
+            # ACT_NOW well waited (measured in docs/equity-floor.json).
             urgent_districts = {j["district"] for j in remaining
                                 if j["gate"] == "ACT_NOW"} - districts_started
             if urgent_districts:
                 pool = [j for j in remaining
-                        if j["district"] in urgent_districts]
+                        if j["gate"] == "ACT_NOW"
+                        and j["district"] in urgent_districts]
         best = max(pool, key=lambda j: score(j, day))
         crew_days = max(float(best.get("crew_days", 3)), 0.5)
         # travel always consumes crew time (physics); use_travel only
@@ -115,7 +171,8 @@ def nawba_allocate(wells, crews=2, horizon_days=60, equity=True,
         best["score"] = score(best, day)
         best["start_day"] = day
         best["done_day"] = day + crew_days + travel
-        districts_started.add(best["district"])
+        if best["gate"] == "ACT_NOW":
+            districts_started.add(best["district"])
         schedule.append({"day": day, "well": best["name"],
                          "district": best["district"], "gate": best["gate"],
                          "done_day": best["done_day"]})

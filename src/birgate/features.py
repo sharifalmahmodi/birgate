@@ -147,8 +147,15 @@ def derive(readings, critical_m, regional_slope=0.02, as_of=None):
     forecast extras are aged to as_of; model features keep their
     at-reading training semantics.
     """
+    if not math.isfinite(float(critical_m)) or float(critical_m) <= 0:
+        raise ValueError(f"critical depth must be a positive finite "
+                         f"number, got {critical_m!r}")
     pairs = sorted((datetime.date.fromisoformat(str(d)[:10]), float(x))
                    for d, x in readings)
+    bad = [d.isoformat() for d, x in pairs if not math.isfinite(x)]
+    if bad:
+        raise ValueError(f"non-finite depth readings on {bad[:3]} — "
+                         "measure first")
     if as_of is not None:
         pairs = [pr for pr in pairs if pr[0] <= as_of]  # backtest semantics
     if len(pairs) < 6:
