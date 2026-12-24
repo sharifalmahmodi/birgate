@@ -1,5 +1,6 @@
 """CLI: birgate assess input.json [--json] [--no-safety]"""
 import argparse
+import datetime
 import json
 import sys
 
@@ -9,7 +10,11 @@ from .model import load_model, predict_proba, safety_upper
 from .report import render
 
 
-def assess(payload, use_safety=True):
+def assess(payload, use_safety=True, as_of=None):
+    if as_of is None:
+        as_of = payload.get("as_of")
+    as_of = (datetime.date.fromisoformat(str(as_of)[:10]) if as_of
+             else datetime.date.today())
     model = load_model()
     regional = float(model.get("regional_slope_m_yr", 0.02))
     judged, unjudged = [], []
@@ -21,7 +26,7 @@ def assess(payload, use_safety=True):
                 "has_alternative": bool(w.get("has_alternative", False))}
         try:
             feats, extras = derive(w["readings"], float(w["critical_depth_m"]),
-                                   regional_slope=regional)
+                                   regional_slope=regional, as_of=as_of)
         except (ValueError, KeyError) as exc:
             unjudged.append({**base, "gate": "MEASURE_FIRST", "p_cross": 0.0,
                              "p_upper": 0.0, "done_day": None,
@@ -35,6 +40,8 @@ def assess(payload, use_safety=True):
                        "critical_m": extras["critical_m"],
                        "forecast_180_m": extras["forecast_180_m"],
                        "recession_slope_m_yr": extras["recession_slope_m_yr"],
+                       "last_reading": extras["last_reading"],
+                       "reading_age_days": extras["reading_age_days"],
                        "features": feats})
     alloc_input = [{**j, "p_cross": j["p_upper"]} for j in judged]
     schedule, allocated = nawba_allocate(
@@ -46,7 +53,8 @@ def assess(payload, use_safety=True):
         a = by_name[j["name"]]
         wells_out.append({**j, "gate": a["gate"], "score": a["score"],
                           "start_day": a["start_day"], "done_day": a["done_day"]})
-    return {"crews": payload.get("crews", 2),
+    return {"as_of": as_of.isoformat(),
+            "crews": payload.get("crews", 2),
             "horizon_days": payload.get("horizon_days", 60),
             "wells": wells_out + unjudged, "schedule": schedule}
 
@@ -58,12 +66,17 @@ def main(argv=None):
     a.add_argument("input")
     a.add_argument("--json", action="store_true",
                    help="print JSON instead of the sheet")
+    a.add_argument("--as-of", default=None,
+                   help="decision date YYYY-MM-DD (default: payload as_of, "
+                        "else today); wells last read >180 days before it "
+                        "return MEASURE_FIRST")
     a.add_argument("--no-safety", action="store_true",
                    help="gate on raw probability instead of the safety upper bound")
     args = parser.parse_args(argv)
     with open(args.input, encoding="utf-8") as fh:
         payload = json.load(fh)
-    result = assess(payload, use_safety=not args.no_safety)
+    result = assess(payload, use_safety=not args.no_safety,
+                    as_of=args.as_of)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:

@@ -131,15 +131,26 @@ def recession_forecast(coef, t0, when):
     return coef[0] + coef[1] * t + coef[2] * math.sin(ang) + coef[3] * math.cos(ang)
 
 
-def derive(readings, critical_m, regional_slope=0.02):
+MAX_READING_AGE_DAYS = 180  # the model horizon: beyond it the window elapsed
+
+
+def derive(readings, critical_m, regional_slope=0.02, as_of=None):
     """readings: [(iso_date, depth_m), ...] sorted; critical_m: float.
 
     Returns (features dict, extras dict).  Raises ValueError on histories
     too short to judge (<6 readings or <1 year) — the gate must say
-    'measure first', never guess.
+    'measure first', never guess.  With ``as_of`` (a date), a last reading
+    older than MAX_READING_AGE_DAYS also raises: p_cross is the chance of
+    crossing within 180 days *of the last reading*, so once that window
+    has elapsed unseen the gate has nothing honest to say (measured in
+    docs/staleness.json).  Within the window, days_to_critical and the
+    forecast extras are aged to as_of; model features keep their
+    at-reading training semantics.
     """
     pairs = sorted((datetime.date.fromisoformat(str(d)[:10]), float(x))
                    for d, x in readings)
+    if as_of is not None:
+        pairs = [pr for pr in pairs if pr[0] <= as_of]  # backtest semantics
     if len(pairs) < 6:
         raise ValueError("need at least 6 readings to judge a well")
     dates = [d for d, _ in pairs]
@@ -148,6 +159,14 @@ def derive(readings, critical_m, regional_slope=0.02):
     if span_days < 365:
         raise ValueError("need at least 1 year of readings to judge a well")
     now, depth_now = dates[-1], depths[-1]
+    age_days = 0
+    if as_of is not None:
+        age_days = (as_of - now).days
+        if age_days > MAX_READING_AGE_DAYS:
+            raise ValueError(
+                f"stale readings: last reading {now.isoformat()} is "
+                f"{age_days} days before as_of, past the 180-day model "
+                "horizon — measure first")
     ts = [(d - dates[0]).days / 365.25 for d in dates]
 
     def window_slope(years):
@@ -174,10 +193,14 @@ def derive(readings, critical_m, regional_slope=0.02):
                                         regional_slope=regional_slope)
     plain_coef, _, _ = recession_fit(dates, depths, adapted=False)
     fc180 = recession_forecast(coef, t0, now + datetime.timedelta(days=180))
-    fc90 = recession_forecast(coef, t0, now + datetime.timedelta(days=90))
+    anchor = as_of if as_of is not None else now
+    fc90 = recession_forecast(coef, t0, anchor + datetime.timedelta(days=90))
+    fc180_extra = recession_forecast(coef, t0,
+                                     anchor + datetime.timedelta(days=180))
     # anchor forecast to the latest actual reading (level correction)
     level = depth_now - recession_forecast(coef, t0, now)
     fc180 += level
+    fc180_extra += level
     fc90 += level
     plain180 = recession_forecast(plain_coef, t0, now + datetime.timedelta(days=180))
     plain180 += depth_now - recession_forecast(plain_coef, t0, now)
@@ -212,11 +235,13 @@ def derive(readings, critical_m, regional_slope=0.02):
         days_to_critical = min((critical_m - depth_now) / rate * 365.25, 3650.0)
     else:
         days_to_critical = 3650.0
+    if days_to_critical < 3650.0:
+        days_to_critical = max(0.0, days_to_critical - age_days)
     extras = {
         "depth_now_m": depth_now,
         "critical_m": critical_m,
         "forecast_90_m": fc90,
-        "forecast_180_m": fc180,
+        "forecast_180_m": fc180_extra,
         "plain_forecast_180_m": plain180,
         "recession_slope_m_yr": coef[1],
         "plain_slope_m_yr": plain_coef[1],
@@ -225,5 +250,6 @@ def derive(readings, critical_m, regional_slope=0.02):
         "n_readings": len(depths),
         "span_years": span_days / 365.25,
         "last_reading": now.isoformat(),
+        "reading_age_days": age_days,
     }
     return feats, extras

@@ -20,7 +20,7 @@ def render(result):
                 else "not scheduled in horizon")
         lines.append(
             f"  {w['name']:<22} {w['district']:<16} depth {w['depth_now_m']:.1f}m "
-            f"crit {w['critical_m']:.1f}m  p={w['p_cross']:.0%} "
+            f"crit {w['critical_m']:.1f}m  last read {w.get('reading_age_days', 0)}d ago  p={w['p_cross']:.0%} "
             f"(upper {w['p_upper']:.0%})  ~{w['days_to_critical']:.0f}d to critical  "
             f"{w['gate']:<10} {done}")
     lines.append("")
