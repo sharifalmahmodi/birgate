@@ -68,6 +68,17 @@ worst-district share over districts with ≥30 crossings.
 | Margin-first | 0.198 | 0.020 |
 | Random | 0.197 | 0.066 |
 
+0.3.0 equity-floor fix rerun on this same backtest (shipped model,
+48 snapshots): NAWBA protected 0.2762 → **0.2765** (+1 of 4,058
+crossings), worst district 0.148 unchanged; all other strategies
+identical. The backtest sets equal people per well, so a PREPARE well
+rarely outscores an ACT_NOW well there. With unequal people — the
+deployment case — the 0.2.0 pool let a large PREPARE well consume a
+district's equity slot: on 1,739 seeded district scenarios the bypass
+share was 67.0% → 0.0% after the fix, first ACT_NOW after the day-12
+deadline 72.3% → 17.8%, mean first ACT_NOW start 24.1 → 10.6 days
+(`scripts/equity_floor_benchmark.py`, `docs/equity-floor.json`).
+
 Reading honestly: travel pricing is NAWBA's largest measured term
 (+0.020), imminence is small (+0.002), and the equity floor trades
 0.007 total share for +0.033 worst-district share. Rejected urgency

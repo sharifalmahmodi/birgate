@@ -1,0 +1,20 @@
+{
+ "note": "Seeded synthetic district scenarios (disclosed); legacy = verbatim 0.2.0 logic in this script.",
+ "legacy_0_2_0": {
+  "district_scenarios": 1739,
+  "equity_bypass_share": 0.6699,
+  "first_actnow_after_deadline_share": 0.7227,
+  "mean_first_actnow_start_day": 24.06
+ },
+ "fixed_0_3_0": {
+  "district_scenarios": 1738,
+  "equity_bypass_share": 0.0,
+  "first_actnow_after_deadline_share": 0.1784,
+  "mean_first_actnow_start_day": 10.61
+ },
+ "invalid_inputs": {
+  "cases": 14,
+  "legacy_accepted": 14,
+  "fixed_refused": 14
+ }
+}

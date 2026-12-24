@@ -62,8 +62,11 @@ crew to the unscheduled ACT_NOW/PREPARE well maximising
     score_i = n_i · p_i · imminence(d_i) · alt_i / (crew_i + travel_i)^1.25
     imminence(d) = 0.5 + 0.5·exp(-d/90),  alt_i = 0.4 if alternative else 1
 
-subject to the equity floor: while day < H/5, only districts with an
-ACT_NOW well not yet started are eligible. Travel always consumes crew
+subject to the equity floor: while day < H/5, only the ACT_NOW wells
+themselves of districts whose ACT_NOW work has not started are
+eligible (0.3.0; 0.2.0 admitted any job from such a district, letting
+a large PREPARE well consume the equity slot — bypass measured in
+`docs/equity-floor.json`). Travel always consumes crew
 time in the schedule (physics); ablations toggle only the score.
 
 **Complexity.** O(J²) score evaluations for J jobs, O(J) memory —
