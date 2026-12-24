@@ -127,7 +127,8 @@ class TestAllocate(unittest.TestCase):
 
 class TestAssess(unittest.TestCase):
     def test_end_to_end_with_measure_first(self):
-        payload = {"crews": 1, "horizon_days": 60, "wells": [
+        payload = {"crews": 1, "horizon_days": 60, "as_of": "2024-01-20",
+                   "wells": [
             {"name": "Declining", "district": "North", "people": 1500,
              "critical_depth_m": 41.0, "crew_days": 4, "travel_days": 1,
              "readings": series(30, 1.4)},
@@ -143,5 +144,39 @@ class TestAssess(unittest.TestCase):
         json.dumps(result)   # serialisable
 
 
+class TestStaleness(unittest.TestCase):
+    def test_stale_readings_refused(self):
+        rows = series(30, 1.0)  # ends ~2024-01
+        last = datetime.date.fromisoformat(rows[-1][0])
+        with self.assertRaisesRegex(ValueError, "stale"):
+            derive(rows, critical_m=45.0,
+                   as_of=last + datetime.timedelta(days=181))
+
+    def test_age_adjusts_days_to_critical(self):
+        rows = series(30, 1.2)
+        last = datetime.date.fromisoformat(rows[-1][0])
+        _, fresh = derive(rows, critical_m=42.0, as_of=last)
+        _, aged = derive(rows, critical_m=42.0,
+                         as_of=last + datetime.timedelta(days=90))
+        self.assertEqual(aged["reading_age_days"], 90)
+        self.assertAlmostEqual(fresh["days_to_critical"]
+                               - aged["days_to_critical"], 90.0, delta=0.01)
+
+    def test_as_of_truncates_future_readings(self):
+        rows = series(30, 1.0)
+        mid = datetime.date.fromisoformat(rows[-1][0]) - datetime.timedelta(days=400)
+        _, extras = derive(rows, critical_m=45.0, as_of=mid)
+        self.assertLessEqual(extras["last_reading"], mid.isoformat())
+
+    def test_assess_stale_well_measure_first(self):
+        payload = {"as_of": "2026-12-24", "wells": [{
+            "name": "old", "district": "d", "people": 100,
+            "critical_depth_m": 45.0, "readings": series(30, 1.0)}]}
+        out = assess(payload)
+        self.assertEqual(out["wells"][0]["gate"], "MEASURE_FIRST")
+        self.assertIn("stale", out["wells"][0]["reason"])
+
+
 if __name__ == "__main__":
     unittest.main()
+

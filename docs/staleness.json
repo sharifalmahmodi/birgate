@@ -1,0 +1,32 @@
+{
+  "benchmark": "staleness of last tape reading at decision time",
+  "data": "USGS field measurements, arid US Southwest (wells_good.json)",
+  "bars": {
+    "stable_watch_but_crossed_share>=": 0.02,
+    "old_gate_below_fresh_share>=": 0.05,
+    "mean_dtc_overstatement_days>=": 90
+  },
+  "results": [
+    {
+      "age_days": 180,
+      "n_wells": 966,
+      "crossed_share": 0.2526,
+      "old_stable_watch_but_crossed": 66,
+      "old_stable_watch_but_crossed_share": 0.0683,
+      "old_gate_below_fresh_share": 0.1853,
+      "mean_days_to_critical_overstatement": 160,
+      "finite_days_to_critical_n": 454
+    },
+    {
+      "age_days": 365,
+      "n_wells": 958,
+      "crossed_share": 0.2871,
+      "old_stable_watch_but_crossed": 70,
+      "old_stable_watch_but_crossed_share": 0.0731,
+      "old_gate_below_fresh_share": 0.1942,
+      "mean_days_to_critical_overstatement": 289,
+      "finite_days_to_critical_n": 450
+    }
+  ],
+  "fix_0_2_0": "as_of decision date; last reading >180d before as_of -> MEASURE_FIRST (stale), within window days_to_critical/forecasts aged to as_of"
+}
