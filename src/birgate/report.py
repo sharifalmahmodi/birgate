@@ -6,6 +6,10 @@ def render(result):
     lines = []
     lines.append("BirGate — well-drying gate & crew allocation (NAWBA)")
     lines.append("=" * 64)
+    lines.append(f"Decision date (as_of): {result.get('as_of', 'not supplied')}   "
+                 f"model fingerprint: {result.get('model_fingerprint', 'unknown')}")
+    lines.append("Valid only for the decision date above; re-run with fresh "
+                 "readings instead of reusing an old sheet.")
     lines.append(f"Wells judged: {len(result['wells'])}   "
                  f"crews: {result['crews']}   horizon: {result['horizon_days']} days")
     lines.append("")

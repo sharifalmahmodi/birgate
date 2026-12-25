@@ -6,7 +6,8 @@ import sys
 
 from .allocate import AllocationInputError, nawba_allocate
 from .features import derive
-from .model import load_model, predict_proba, safety_upper
+from .model import (ModelContractError, load_model, model_fingerprint,
+                    predict_proba, safety_upper)
 from .report import render
 
 
@@ -16,7 +17,7 @@ def assess(payload, use_safety=True, as_of=None):
     as_of = (datetime.date.fromisoformat(str(as_of)[:10]) if as_of
              else datetime.date.today())
     model = load_model()
-    regional = float(model.get("regional_slope_m_yr", 0.02))
+    regional = float(model["regional_slope_m_yr"])  # validated on load (0.4.0)
     judged, unjudged = [], []
     for w in payload.get("wells", []):
         base = {"name": w["name"], "district": w.get("district", "-"),
@@ -54,6 +55,7 @@ def assess(payload, use_safety=True, as_of=None):
         wells_out.append({**j, "gate": a["gate"], "score": a["score"],
                           "start_day": a["start_day"], "done_day": a["done_day"]})
     return {"as_of": as_of.isoformat(),
+            "model_fingerprint": model_fingerprint(model),
             "crews": payload.get("crews", 2),
             "horizon_days": payload.get("horizon_days", 60),
             "wells": wells_out + unjudged, "schedule": schedule}
@@ -81,6 +83,9 @@ def main(argv=None):
     except AllocationInputError as exc:
         print(f"birgate: invalid allocation input: {exc}", file=sys.stderr)
         return 2
+    except ModelContractError as exc:
+        print(f"birgate: invalid model artifact: {exc}", file=sys.stderr)
+        return 3
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
