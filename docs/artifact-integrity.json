@@ -1,0 +1,261 @@
+{
+  "version": "0.4.0",
+  "example_well": "Safford declining well",
+  "as_of": "2025-12-26",
+  "model_fingerprint": "117ebf174dcdf8b8",
+  "clean": {
+    "p": 0.5420306764450625,
+    "p_upper": 0.661345433048809,
+    "gate": "ACT_NOW"
+  },
+  "mutations": 26,
+  "legacy_silently_scored": 21,
+  "legacy_unnamed_crashes": 5,
+  "legacy_harmful": 8,
+  "fixed_schema_refused": 22,
+  "fixed_checksum_refused": 4,
+  "fixed_refused_total": 26,
+  "sheet_shows_fingerprint_and_date": true,
+  "bars": {
+    "B1_legacy_scores>=15": true,
+    "B2_harmful>=3": true,
+    "B3_fixed_refuses_26/26": true,
+    "B4_clean_identical": true,
+    "B5_sheet_fingerprint_date": true
+  },
+  "rows": [
+    {
+      "mutation": "init_minus20",
+      "legacy": {
+        "p": 9.571812601619727e-10,
+        "p_upper": 1.6499989275006972e-06,
+        "gate": "STABLE"
+      },
+      "harmful": true,
+      "fixed": "refused: sha256: artifact checksum mismatch (schema-valid but not the shipped model)"
+    },
+    {
+      "mutation": "init_nan",
+      "legacy": {
+        "p": 0.9999999999999993,
+        "p_upper": 0.9999993939391552,
+        "gate": "ACT_NOW"
+      },
+      "fixed": "refused: invalid model artifact: init: not a finite number"
+    },
+    {
+      "mutation": "init_string",
+      "legacy": {
+        "crash": "TypeError: can only concatenate str (not \"float\") to str"
+      },
+      "fixed": "refused: invalid model artifact: init: not a finite number"
+    },
+    {
+      "mutation": "lr_negative",
+      "legacy": {
+        "p": 0.03425306702527513,
+        "p_upper": 0.05528663173512769,
+        "gate": "STABLE"
+      },
+      "harmful": true,
+      "fixed": "refused: invalid model artifact: lr: need finite lr > 0"
+    },
+    {
+      "mutation": "lr_zero",
+      "legacy": {
+        "p": 0.1700458064129049,
+        "p_upper": 0.25265020993372284,
+        "gate": "PREPARE"
+      },
+      "harmful": true,
+      "fixed": "refused: invalid model artifact: lr: need finite lr > 0"
+    },
+    {
+      "mutation": "lr_missing",
+      "legacy": {
+        "crash": "KeyError: 'lr'"
+      },
+      "fixed": "refused: invalid model artifact: missing top-level keys ['lr']; lr: need finite lr > 0"
+    },
+    {
+      "mutation": "stumps_empty",
+      "legacy": {
+        "p": 0.1700458064129049,
+        "p_upper": 0.25265020993372284,
+        "gate": "PREPARE"
+      },
+      "harmful": true,
+      "fixed": "refused: invalid model artifact: stumps: must be a non-empty list"
+    },
+    {
+      "mutation": "stumps_not_list",
+      "legacy": {
+        "p": 0.1700458064129049,
+        "p_upper": 0.25265020993372284,
+        "gate": "PREPARE"
+      },
+      "harmful": true,
+      "fixed": "refused: invalid model artifact: stumps: must be a non-empty list"
+    },
+    {
+      "mutation": "stump_f_out_of_range",
+      "legacy": {
+        "crash": "IndexError: list index out of range"
+      },
+      "fixed": "refused: invalid model artifact: stumps[0]: invalid stump"
+    },
+    {
+      "mutation": "stump_thr_nan",
+      "legacy": {
+        "p": 0.49235747748955405,
+        "p_upper": 0.6154317592874435,
+        "gate": "ACT_NOW"
+      },
+      "fixed": "refused: invalid model artifact: stumps[0]: invalid stump"
+    },
+    {
+      "mutation": "stumps_left_right_swapped",
+      "legacy": {
+        "p": 0.02131820044113286,
+        "p_upper": 0.03469427800562443,
+        "gate": "STABLE"
+      },
+      "harmful": true,
+      "fixed": "refused: sha256: artifact checksum mismatch (schema-valid but not the shipped model)"
+    },
+    {
+      "mutation": "platt_a_negated",
+      "legacy": {
+        "p": 0.5228767842476981,
+        "p_upper": 0.6439033280198018,
+        "gate": "ACT_NOW"
+      },
+      "fixed": "refused: invalid model artifact: platt: need finite a > 0 and finite b"
+    },
+    {
+      "mutation": "platt_a_zero",
+      "legacy": {
+        "p": 0.5324656914967617,
+        "p_upper": 0.6526756029192167,
+        "gate": "ACT_NOW"
+      },
+      "fixed": "refused: invalid model artifact: platt: need finite a > 0 and finite b"
+    },
+    {
+      "mutation": "platt_b_missing",
+      "legacy": {
+        "crash": "KeyError: 'b'"
+      },
+      "fixed": "refused: invalid model artifact: platt: need finite a > 0 and finite b"
+    },
+    {
+      "mutation": "platt_missing",
+      "legacy": {
+        "crash": "KeyError: 'platt'"
+      },
+      "fixed": "refused: invalid model artifact: missing top-level keys ['platt']; platt: need finite a > 0 and finite b"
+    },
+    {
+      "mutation": "kappa_missing",
+      "legacy": {
+        "p": 0.5420306764450625,
+        "p_upper": 0.5420306764450625,
+        "gate": "ACT_NOW"
+      },
+      "fixed": "refused: invalid model artifact: missing top-level keys ['safety_kappa']; safety_kappa: need finite safety_kappa >= 1 (missing kappa must never silently remove the safety inflation)"
+    },
+    {
+      "mutation": "kappa_below_1",
+      "legacy": {
+        "p": 0.5420306764450625,
+        "p_upper": 0.3717709746618262,
+        "gate": "PREPARE"
+      },
+      "harmful": true,
+      "fixed": "refused: invalid model artifact: safety_kappa: need finite safety_kappa >= 1 (missing kappa must never silently remove the safety inflation)"
+    },
+    {
+      "mutation": "kappa_nan",
+      "legacy": {
+        "p": 0.5420306764450625,
+        "p_upper": NaN,
+        "gate": "NaN"
+      },
+      "harmful": true,
+      "fixed": "refused: invalid model artifact: safety_kappa: need finite safety_kappa >= 1 (missing kappa must never silently remove the safety inflation)"
+    },
+    {
+      "mutation": "kappa_string",
+      "legacy": {
+        "p": 0.5420306764450625,
+        "p_upper": 0.661345433048809,
+        "gate": "ACT_NOW"
+      },
+      "fixed": "refused: invalid model artifact: safety_kappa: need finite safety_kappa >= 1 (missing kappa must never silently remove the safety inflation)"
+    },
+    {
+      "mutation": "features_reversed",
+      "legacy": {
+        "p": 0.5420306764450625,
+        "p_upper": 0.661345433048809,
+        "gate": "ACT_NOW"
+      },
+      "fixed": "refused: invalid model artifact: features: does not match birgate.features.FEATURES exactly"
+    },
+    {
+      "mutation": "features_missing",
+      "legacy": {
+        "p": 0.5420306764450625,
+        "p_upper": 0.661345433048809,
+        "gate": "ACT_NOW"
+      },
+      "fixed": "refused: invalid model artifact: missing top-level keys ['features']; features: does not match birgate.features.FEATURES exactly"
+    },
+    {
+      "mutation": "regional_missing",
+      "legacy": {
+        "p": 0.5420306764450625,
+        "p_upper": 0.661345433048809,
+        "gate": "ACT_NOW"
+      },
+      "fixed": "refused: invalid model artifact: missing top-level keys ['regional_slope_m_yr']; regional_slope_m_yr: need a finite number (missing slope must never silently default)"
+    },
+    {
+      "mutation": "regional_negative_large",
+      "legacy": {
+        "p": 0.5420306764450625,
+        "p_upper": 0.661345433048809,
+        "gate": "ACT_NOW"
+      },
+      "fixed": "refused: sha256: artifact checksum mismatch (schema-valid but not the shipped model)"
+    },
+    {
+      "mutation": "trained_on_missing",
+      "legacy": {
+        "p": 0.5420306764450625,
+        "p_upper": 0.661345433048809,
+        "gate": "ACT_NOW"
+      },
+      "fixed": "refused: invalid model artifact: missing top-level keys ['trained_on']; trained_on: must be a non-empty object"
+    },
+    {
+      "mutation": "unknown_key",
+      "legacy": {
+        "p": 0.5420306764450625,
+        "p_upper": 0.661345433048809,
+        "gate": "ACT_NOW"
+      },
+      "fixed": "refused: invalid model artifact: unknown top-level keys ['surprise']"
+    },
+    {
+      "mutation": "sha256_tampered",
+      "legacy": {
+        "p": 0.5420306764450625,
+        "p_upper": 0.661345433048809,
+        "gate": "ACT_NOW"
+      },
+      "fixed": "refused: sha256: artifact checksum mismatch (schema-valid but not the shipped model)"
+    }
+  ],
+  "note": "Legacy column is a labelled reproduction of 0.3.0 scoring. Headline AUC/backtest unchanged, declared not re-run."
+}
