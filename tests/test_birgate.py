@@ -232,6 +232,43 @@ class TestEquityFloorIntegrity(unittest.TestCase):
         self.assertNotEqual(north["gate"], south["gate"])
 
 
+class TestArtifactContract(unittest.TestCase):
+    def test_missing_kappa_refused_by_name(self):
+        import copy
+        from birgate.model import ModelContractError, load_model, validate_model
+        m = copy.deepcopy(load_model()); m.pop("safety_kappa")
+        with self.assertRaises(ModelContractError) as ctx:
+            validate_model(m)
+        self.assertIn("safety_kappa", str(ctx.exception))
+
+    def test_schema_valid_but_wrong_caught_by_checksum(self):
+        import copy
+        from birgate.model import ModelContractError, load_model, validate_model
+        m = copy.deepcopy(load_model()); m["init"] = -20.0
+        validate_model(m, check_checksum=False)  # schema alone passes
+        with self.assertRaises(ModelContractError) as ctx:
+            validate_model(m)
+        self.assertIn("sha256", str(ctx.exception))
+
+    def test_features_mismatch_and_sheet_fingerprint(self):
+        import copy
+        from birgate.model import (ModelContractError, load_model,
+                                   model_fingerprint, validate_model)
+        from birgate.report import render
+        m = copy.deepcopy(load_model())
+        m["features"] = list(reversed(m["features"]))
+        with self.assertRaises(ModelContractError):
+            validate_model(m)
+        result = assess({"crews": 1, "horizon_days": 60, "as_of": "2024-01-20",
+                         "wells": [{"name": "W", "district": "D", "people": 10,
+                                    "critical_depth_m": 41.0, "crew_days": 2,
+                                    "travel_days": 0,
+                                    "readings": series(30, 1.4)}]})
+        sheet = render(result)
+        self.assertIn(model_fingerprint(load_model()), sheet)
+        self.assertIn("2024-01-20", sheet)
+
+
 if __name__ == "__main__":
     unittest.main()
 
