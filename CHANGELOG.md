@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 — 2026-12-25
+- Artifact contract: model.json validated whole on load (and for caller-
+  passed dicts), refused by field name (`ModelContractError`, CLI exit 3).
+  Missing safety_kappa/regional_slope no longer silently default;
+  features must match FEATURES exactly; embedded sha256 catches
+  schema-valid-but-wrong values. Sheet shows model fingerprint + as_of
+  validity. Measured 26 mutations on the real Safford well: legacy
+  silently scored 21/26 (8 harmful, 5 unnamed crashes) → fixed refuses
+  26/26 (schema 22 + checksum 4). Clean p/p_upper identical; headline
+  metrics unchanged, declared not re-run.
+
 ## 0.3.0 — 2026-12-24
 - Equity-floor integrity: the NAWBA equity pool now admits only the
   ACT_NOW wells themselves of districts whose ACT_NOW work has not

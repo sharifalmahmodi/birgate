@@ -79,6 +79,22 @@ coverage; that trade is declared, not buried.
 ![NAWBA policy backtest](docs/screenshots/03-policy-backtest.png)
 ![Staleness benchmark](docs/screenshots/04-staleness.png)
 ![Equity-floor integrity benchmark](docs/screenshots/05-equity-floor.png)
+![Artifact-integrity benchmark](docs/screenshots/06-artifact-integrity.png)
+
+**0.4.0 — artifact contract.** The shipped model is now validated whole
+on load and refused by field name if malformed. Before, nothing was
+validated: a missing `safety_kappa` silently defaulted to 1.0 (removing
+the safety inflation), a missing regional slope silently defaulted, and
+the features list was never compared with the code. Measured on 26
+one-field mutations scored on the real Safford declining well
+(ACT_NOW, p_upper 0.661): 0.3.0 silently scored 21/26 and crashed
+unnamed on 5, with 8 harmful (e.g. swapped stump left/right → p_upper
+0.035 STABLE; kappa 0.5 → PREPARE). 0.4.0 refuses 26/26 by name —
+schema 22, embedded sha256 checksum the 4 schema-valid-but-wrong —
+and the sheet now carries the model fingerprint and decision date
+(`scripts/artifact_integrity_benchmark.py`,
+`docs/artifact-integrity.json`; bars pre-registered). Model values and
+headline metrics unchanged.
 
 **0.3.0 — equity-floor integrity.** The equity pool now admits only the
 ACT_NOW wells themselves of districts whose ACT_NOW work has not
