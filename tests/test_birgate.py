@@ -269,6 +269,44 @@ class TestArtifactContract(unittest.TestCase):
         self.assertIn("2024-01-20", sheet)
 
 
+class TestWellInputContract(unittest.TestCase):
+    def _payload(self):
+        return {"crews": 1, "horizon_days": 60, "as_of": "2024-01-20",
+                "wells": [{"name": "W", "district": "D", "people": 100,
+                           "critical_depth_m": 41.0, "crew_days": 2,
+                           "travel_days": 0, "has_alternative": False,
+                           "readings": series(30, 1.4)}]}
+
+    def test_negative_depth_and_false_string_refused_by_name(self):
+        from birgate.contracts import WellContractError
+        for mutate, field in [
+                (lambda p: p["wells"][0]["readings"].__setitem__(
+                    -1, [p["wells"][0]["readings"][-1][0], -30.0]), "readings"),
+                (lambda p: p["wells"][0].update(has_alternative="false"),
+                 "has_alternative"),
+                (lambda p: p["wells"][0].pop("district"), "district"),
+                (lambda p: p.pop("wells"), "wells")]:
+            payload = self._payload(); mutate(payload)
+            with self.assertRaises(WellContractError) as ctx:
+                assess(payload)
+            self.assertIn(field, str(ctx.exception))
+
+    def test_insufficient_history_still_measure_first(self):
+        payload = self._payload()
+        payload["wells"][0]["readings"] = payload["wells"][0]["readings"][:2]
+        result = assess(payload)
+        self.assertEqual(result["wells"][0]["gate"], "MEASURE_FIRST")
+
+    def test_cli_bad_input_exit_2_no_sheet(self):
+        import tempfile
+        from birgate.cli import main
+        with tempfile.NamedTemporaryFile("w", suffix=".json",
+                                         delete=False) as fh:
+            fh.write("{not json"); path = fh.name
+        self.assertEqual(main(["assess", path]), 2)
+        self.assertEqual(main(["assess", path + ".missing"]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
 
