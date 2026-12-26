@@ -1,0 +1,216 @@
+{
+  "version": "0.5.0",
+  "cases": 38,
+  "legacy_harmful_sheets": 25,
+  "legacy_crashes": 5,
+  "fixed_refused_by_name": 38,
+  "clean_identical": true,
+  "measure_first_preserved": [
+    "Barstow mid well",
+    "Rio Grande mid well",
+    "Border stable well",
+    "New village well"
+  ],
+  "clean_safford": {
+    "gate": "ACT_NOW",
+    "p_upper": 0.6613
+  },
+  "residuals": [
+    "readings after as_of truncated (backtest semantics, 0.2.0)",
+    "unknown extra keys ignored (usgs_id)",
+    "duplicate-date readings kept",
+    "depth outside [0, 2000] m refused: artesian above-surface readings are outside the model training domain"
+  ],
+  "rows": [
+    {
+      "case": "wells_missing",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:wells: must be a non-empty list of wells"
+    },
+    {
+      "case": "wells_dict",
+      "legacy_0_4_0": "crash:TypeError",
+      "fixed_0_5_0": "refused:wells: must be a non-empty list of wells"
+    },
+    {
+      "case": "wells_empty",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:wells: must be a non-empty list of wells"
+    },
+    {
+      "case": "well_not_dict",
+      "legacy_0_4_0": "crash:TypeError",
+      "fixed_0_5_0": "refused:wells[0]: must be an object, got str"
+    },
+    {
+      "case": "name_missing",
+      "legacy_0_4_0": "crash:KeyError",
+      "fixed_0_5_0": "refused:wells[0].name: must be a non-empty string, got None"
+    },
+    {
+      "case": "name_number",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:wells[0].name: must be a non-empty string, got 42"
+    },
+    {
+      "case": "district_missing",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:wells[0].district: must be a non-empty string, got None"
+    },
+    {
+      "case": "district_number",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:wells[0].district: must be a non-empty string, got 7"
+    },
+    {
+      "case": "people_string",
+      "legacy_0_4_0": "sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.people: must be an integer >= 0, got '2400'"
+    },
+    {
+      "case": "people_bool",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.people: must be an integer >= 0, got True"
+    },
+    {
+      "case": "people_fractional",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.people: must be an integer >= 0, got 2400.7"
+    },
+    {
+      "case": "people_missing",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.people: must be an integer >= 0, got None"
+    },
+    {
+      "case": "crew_days_string",
+      "legacy_0_4_0": "sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.crew_days: must be a number, got '6'"
+    },
+    {
+      "case": "crew_days_bool",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.crew_days: must be a number, got True"
+    },
+    {
+      "case": "travel_string",
+      "legacy_0_4_0": "sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.travel_days: must be a number, got '1'"
+    },
+    {
+      "case": "has_alternative_false_string",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.has_alternative: must be true or false, got 'false'"
+    },
+    {
+      "case": "has_alternative_1",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.has_alternative: must be true or false, got 1"
+    },
+    {
+      "case": "critical_string",
+      "legacy_0_4_0": "sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.critical_depth_m: must be a number, got '340.19'"
+    },
+    {
+      "case": "critical_bool",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.critical_depth_m: must be a number, got True"
+    },
+    {
+      "case": "critical_negative",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.critical_depth_m: -340.19 is below the allowed minimum 0"
+    },
+    {
+      "case": "critical_huge",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.critical_depth_m: 99999.0 exceeds the allowed maximum 2000.0"
+    },
+    {
+      "case": "critical_missing",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.critical_depth_m: must be a number, got None"
+    },
+    {
+      "case": "readings_missing",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.readings: must be a list of [date, depth_m] pairs, got NoneType"
+    },
+    {
+      "case": "readings_string",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.readings: must be a list of [date, depth_m] pairs, got str"
+    },
+    {
+      "case": "depth_negative_last",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.readings[62][1]: -338.691 is below the allowed minimum 0"
+    },
+    {
+      "case": "depth_huge_last",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.readings[62][1]: 9999.0 exceeds the allowed maximum 2000.0"
+    },
+    {
+      "case": "depth_bool_last",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.readings[62][1]: must be a number, got True"
+    },
+    {
+      "case": "depth_string_last",
+      "legacy_0_4_0": "sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.readings[62][1]: must be a number, got '338.691'"
+    },
+    {
+      "case": "depth_nan_last",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.readings[62][1]: must be finite, got nan"
+    },
+    {
+      "case": "date_garbage_last",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.readings[62][0]: must be a YYYY-MM-DD date string, got 'not-a-date'"
+    },
+    {
+      "case": "date_year_9999_last",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.readings[62][0]: year 9999 is outside the plausible reading range 1900-2100, got '9999-01-01'"
+    },
+    {
+      "case": "date_datetime_last",
+      "legacy_0_4_0": "sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.readings[62][0]: must be a YYYY-MM-DD date string, got '2025-12-26T23:59:00+03:00'"
+    },
+    {
+      "case": "reading_triple",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:well 'Safford declining well'.readings[62]: must be a [date, depth_m] pair, got ['2025-12-26', 338.691, 'x']"
+    },
+    {
+      "case": "as_of_garbage",
+      "legacy_0_4_0": "crash:ValueError",
+      "fixed_0_5_0": "refused:as_of: must be a YYYY-MM-DD date string, got 'next week'"
+    },
+    {
+      "case": "as_of_number",
+      "legacy_0_4_0": "sheet",
+      "fixed_0_5_0": "refused:as_of: must be a YYYY-MM-DD date string, got 20251226"
+    },
+    {
+      "case": "crews_string",
+      "legacy_0_4_0": "crash:AllocationInputError",
+      "fixed_0_5_0": "refused:crews: must be an integer >= 1, got '2'"
+    },
+    {
+      "case": "horizon_string",
+      "legacy_0_4_0": "sheet",
+      "fixed_0_5_0": "refused:horizon_days: must be a number, got '60'"
+    },
+    {
+      "case": "horizon_bool",
+      "legacy_0_4_0": "harmful_sheet",
+      "fixed_0_5_0": "refused:horizon_days: must be a number, got True"
+    }
+  ]
+}
