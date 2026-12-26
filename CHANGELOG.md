@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0 — 2026-12-26
+- Well-input contract: whole payload validated before scoring,
+  structural corruption refused by field name (`WellContractError`,
+  CLI exit 2, no sheet; unreadable/invalid input file also exit 2).
+  Measured 38 one-field corruptions of the real example payload:
+  legacy 25 harmful sheets + 5 crashes (negative depth STABLE
+  p_upper 0.661→0.043; `has_alternative: "false"` discounted;
+  `crew_days: true` = 1 day; missing district `"-"`; missing wells
+  empty sheet) → fixed refuses 38/38, clean identical,
+  MEASURE_FIRST preserved (`scripts/well_input_benchmark.py`,
+  `docs/well-input.json`; bars pre-registered). Headline metrics
+  unchanged, declared not re-run.
+
 ## 0.4.0 — 2026-12-25
 - Artifact contract: model.json validated whole on load (and for caller-
   passed dicts), refused by field name (`ModelContractError`, CLI exit 3).

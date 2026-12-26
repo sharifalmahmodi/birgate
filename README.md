@@ -80,6 +80,25 @@ coverage; that trade is declared, not buried.
 ![Staleness benchmark](docs/screenshots/04-staleness.png)
 ![Equity-floor integrity benchmark](docs/screenshots/05-equity-floor.png)
 ![Artifact-integrity benchmark](docs/screenshots/06-artifact-integrity.png)
+![Well-input contract benchmark](docs/screenshots/07-well-input-contract.png)
+
+**0.5.0 — well-input contract.** The whole well payload is now
+validated before any well is scored and structural corruption is
+refused by field name (`WellContractError`, CLI exit 2, no sheet).
+Measured on 38 one-field corruptions of the real example payload:
+0.4.0 printed 25 harmful sheets and crashed 5 times — a negative last
+depth scored STABLE (p_upper 0.661 → 0.043), `has_alternative:
+"false"` applied the alternative-source discount, `crew_days: true`
+became one crew-day, a missing district defaulted to `"-"`, and a
+missing `wells` list printed an empty sheet. 0.5.0 refuses 38/38 by
+name, the clean payload is identical, and genuine insufficient/stale
+histories still return `MEASURE_FIRST`
+(`scripts/well_input_benchmark.py`, `docs/well-input.json`; bars
+pre-registered). Declared residuals: readings after `as_of` are
+truncated (backtest semantics), unknown extra keys are ignored,
+duplicate-date readings are kept, and depth outside [0, 2000] m is
+refused (artesian above-surface readings are outside the model's
+training domain). Headline metrics unchanged, declared not re-run.
 
 **0.4.0 — artifact contract.** The shipped model is now validated whole
 on load and refused by field name if malformed. Before, nothing was
