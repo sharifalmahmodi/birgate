@@ -1,10 +1,10 @@
 """CLI: birgate assess input.json [--json] [--no-safety]"""
 import argparse
-import datetime
 import json
 import sys
 
 from .allocate import AllocationInputError, nawba_allocate
+from .contracts import WellContractError, validate_payload
 from .features import derive
 from .model import (ModelContractError, load_model, model_fingerprint,
                     predict_proba, safety_upper)
@@ -12,16 +12,16 @@ from .report import render
 
 
 def assess(payload, use_safety=True, as_of=None):
-    if as_of is None:
-        as_of = payload.get("as_of")
-    as_of = (datetime.date.fromisoformat(str(as_of)[:10]) if as_of
-             else datetime.date.today())
+    # Whole-payload contract first (0.5.0): structural corruption is
+    # refused by field name before any well is scored; genuine
+    # insufficient/stale histories still return MEASURE_FIRST below.
+    as_of = validate_payload(payload, as_of=as_of)
     model = load_model()
     regional = float(model["regional_slope_m_yr"])  # validated on load (0.4.0)
     judged, unjudged = [], []
     for w in payload.get("wells", []):
-        base = {"name": w["name"], "district": w.get("district", "-"),
-                "people": w.get("people", 0),
+        base = {"name": w["name"], "district": w["district"],
+                "people": int(w["people"]),
                 "crew_days": w.get("crew_days", 3),
                 "travel_days": w.get("travel_days", 0),
                 "has_alternative": bool(w.get("has_alternative", False))}
@@ -75,11 +75,18 @@ def main(argv=None):
     a.add_argument("--no-safety", action="store_true",
                    help="gate on raw probability instead of the safety upper bound")
     args = parser.parse_args(argv)
-    with open(args.input, encoding="utf-8") as fh:
-        payload = json.load(fh)
+    try:
+        with open(args.input, encoding="utf-8") as fh:
+            payload = json.load(fh)
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"birgate: cannot read input: {exc}", file=sys.stderr)
+        return 2
     try:
         result = assess(payload, use_safety=not args.no_safety,
                         as_of=args.as_of)
+    except WellContractError as exc:
+        print(f"birgate: invalid well input: {exc}", file=sys.stderr)
+        return 2
     except AllocationInputError as exc:
         print(f"birgate: invalid allocation input: {exc}", file=sys.stderr)
         return 2
